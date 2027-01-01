@@ -1,6 +1,6 @@
 // Salas en Firebase por su API REST, sin librerías.
 // rooms/CÓDIGO/ g: nombres, deseo y carta del anfitrión · p: avance de quien recibe · r: su deseo
-import { DB } from './config.js?v=4';
+import { DB } from './config.js?v=5';
 
 export const conectado = /^https?:\/\//.test(DB);
 export const CODIGO = /^[A-Z2-9]{6}$/;

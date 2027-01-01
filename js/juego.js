@@ -4,8 +4,8 @@
 //   #nueva         creando una sala
 //   #CODIGO        quien recibe: vive el ritual
 //   #CODIGO-mia    quien la creó: avance, deseo de la otra persona y edición
-import { conectado, CODIGO, nuevoCodigo, leer, escribir, escuchar, empacar, desempacar } from './sala.js?v=4';
-import { encender, mirar, chispa, rafaga, brasas, fuegos, festejo, campana, calma } from './escena.js?v=4';
+import { conectado, CODIGO, nuevoCodigo, leer, escribir, escuchar, empacar, desempacar } from './sala.js?v=5';
+import { encender, mirar, chispa, rafaga, brasas, fuegos, festejo, campana, calma } from './escena.js?v=5';
 
 const $ = s => document.querySelector(s), card = $('#card');
 const ANO_NUEVO = new Date(2027, 0, 1).getTime();
@@ -63,7 +63,7 @@ const V = {
   },
 
   // Quien recibe
-  hola: () => `<h1 tabindex="-1">${nm(1)}, despidamos el año</h1><p>${nm(0)} te dejó algo para esta noche. Toma tres minutos y ponte en un lugar tranquilo.</p>
+  hola: () => `<h1 tabindex="-1">${nm(1)}, despidamos el año juntos</h1><p>Te dejé una notica con mucho amor 🫶🏼</p>
     <button class="go" data-do="comenzar">Empezar</button>`,
   soltar: () => `<h1 tabindex="-1">¿Qué quieres dejar atrás?</h1><p>Nadie más lo va a leer. Ni ${nm(0)}.</p>
     <textarea id="viejo" rows="3" maxlength="200" autocomplete="off" aria-label="Lo que quieres dejar atrás"></textarea>
