@@ -4,8 +4,8 @@
 //   #nueva         creando una sala
 //   #CODIGO        quien recibe: vive el ritual
 //   #CODIGO-mia    quien la creó: avance, deseo de la otra persona y edición
-import { conectado, CODIGO, nuevoCodigo, leer, escribir, escuchar, empacar, desempacar } from './sala.js?v=3';
-import { encender, mirar, chispa, rafaga, brasas, fuegos, festejo, campana, calma } from './escena.js?v=3';
+import { conectado, CODIGO, nuevoCodigo, leer, escribir, escuchar, empacar, desempacar } from './sala.js?v=4';
+import { encender, mirar, chispa, rafaga, brasas, fuegos, festejo, campana, calma } from './escena.js?v=4';
 
 const $ = s => document.querySelector(s), card = $('#card');
 const ANO_NUEVO = new Date(2027, 0, 1).getTime();
@@ -173,7 +173,7 @@ let suelto = false;
 function volar(y = 0) {
   const f = $('#farol'); if (!f || suelto) return;
   suelto = true; f.classList.remove('vivo'); f.style.pointerEvents = 'none'; $('.flecha').remove();
-  $('#card h1').textContent = 'Allá va…'; $('#pista').textContent = '';
+  $('#card h1').style.visibility = $('#pista').style.visibility = 'hidden';
   enviar(); [392, 523, 659].forEach((t, i) => setTimeout(campana, i * 350, t));
   // Se encoge hasta verse como una estrella más.
   const r = f.getBoundingClientRect(), sube = innerHeight * .2 - r.top - r.height / 2, ms = calma ? 300 : 4600;
