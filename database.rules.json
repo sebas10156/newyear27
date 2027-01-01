@@ -1,0 +1,28 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "$code.matches(/^[A-Z2-9]{6}$/)",
+        "g": {
+          ".write": "$code.matches(/^[A-Z2-9]{6}$/) && newData.exists() && !data.parent().child('r').exists()",
+          ".validate": "newData.isString() && newData.val().length < 20000 && newData.val().matches(/^NY27[A-Za-z0-9_-]+[.]$/)"
+        },
+        "p": {
+          ".write": "newData.exists() && data.parent().child('g').exists() && !data.parent().child('r').exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20"
+        },
+        "r": {
+          ".write": "newData.exists() && !data.exists() && data.parent().child('g').exists()",
+          ".validate": "newData.isString() && newData.val().length < 8000 && newData.val().matches(/^NY27[A-Za-z0-9_-]+[.]$/)"
+        },
+        "m": {
+          ".write": "newData.exists() && !data.exists() && data.parent().child('r').exists()",
+          ".validate": "newData.isString() && newData.val().length <= 600"
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
