@@ -1,6 +1,6 @@
 # Nuestra última noche del año
 
-Juego de fin de año para dos, por turnos. Uno prepara sus respuestas y una carta; el otro entra con el código de la sala, juega lo mismo y va descubriendo todo.
+Ritual de fin de año para dos. El anfitrión deja un deseo y una carta; quien entra con el código quema lo que quiere dejar atrás (no se guarda ni se envía), suelta su deseo en un farol, ve el del anfitrión y abre la carta.
 
 HTML, CSS y módulos de JavaScript, sin framework ni compilación.
 
@@ -20,9 +20,8 @@ Los módulos no abren con doble clic; usa un servidor, por ejemplo `python -m ht
 
 ## Dónde cambiar cosas
 
-- Preguntas, ideas y destinos: `js/rondas.js`
 - Dibujo: el SVG de `index.html`; partículas y sonido en `js/escena.js`
-- Flujo del juego: `js/juego.js`
+- Textos y flujo: `js/juego.js`. Al publicar cambios, sube el número `?v=` en `index.html`, `js/juego.js` y `js/sala.js`
 - Lectura y escritura en Firebase: `js/sala.js`
 
-Las respuestas se guardan codificadas, no cifradas: quien tenga el código de una sala puede leerla.
+El deseo y la carta se guardan codificados, no cifrados: quien tenga el código de una sala puede leerlos.

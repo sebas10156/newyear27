@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s);
 export const calma = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COL = ['#ffc83d', '#fff4f3', '#ff7a6b', '#7fd1c0'];
 
-$('#stars').innerHTML = Array.from({ length: 46 }, (_, i) => `<circle class="${i % 3 ? '' : 'b'}" cx="${i * 137 % 1000}" cy="${i * i * 29 % 330 + 8}" r="${1.4 + i % 3 * .8}"/>`).join('');
+$('#stars').innerHTML = Array.from({ length: 150 }, (_, i) => `<circle class="${i % 3 ? '' : 'b'}" cx="${i * 733 % 2000 - 500}" cy="${i * i * 29 % 1050 - 650}" r="${1.2 + i % 3 * .8}"/>`).join('');
 $('#bulbs').innerHTML = [[285, 330], [258, 366], [312, 372], [240, 412], [288, 414], [334, 404], [215, 470], [355, 472], [208, 508], [252, 520], [300, 523], [350, 510], [172, 578], [228, 569], [290, 564], [345, 562], [400, 566]]
   .map((c, i) => `<circle class="b" cx="${c[0]}" cy="${c[1]}" r="8" fill="${COL[i % 4]}"/>`).join('');
 $('#town').innerHTML = [[20, 70, 60], [96, 58, 84], [420, 62, 58], [486, 54, 82], [545, 70, 62], [620, 58, 90], [684, 74, 64], [830, 60, 80], [896, 80, 62]].map(([x, w, h], i) => {
@@ -11,10 +11,10 @@ $('#town').innerHTML = [[20, 70, 60], [96, 58, 84], [420, 62, 58], [486, 54, 82]
   return `<path fill="${['#f4a7a5', '#fff4f3', '#f2795a'][i % 3]}" d="M${x} ${y}h${w}v${h}h-${w}z"/><path fill="#5a1029" d="M${x - 7} ${y + 2}L${x + w / 2} ${y - 26}L${x + w + 7} ${y + 2}z"/><path fill="#ffc83d" d="M${x + 10} ${y + 14}h15v19h-15zM${x + w - 25} ${y + 14}h15v19h-15z"/>`;
 }).join('');
 
-// Enciende las figuras ganadas hasta ahora.
+// Enciende las figuras del dibujo: fuego, corazones, complices.
 export function encender(lista) {
   document.querySelectorAll('.k').forEach(e => e.classList.toggle('on', lista.includes(e.dataset.k)));
-  $('#doll').classList.toggle('off', lista.includes('fuego'));
+  $('#doll').classList.toggle('off', lista.includes('fuego') || lista.includes('ceniza'));
 }
 
 const sky = $('#sky'), cv = $('#fx'), cx = cv.getContext('2d');
@@ -24,7 +24,24 @@ function medir() {
   W = sky.clientWidth; H = sky.clientHeight;
   cv.width = W * k; cv.height = H * k; cx.setTransform(k, 0, 0, k, 0, 0);
 }
-new ResizeObserver(medir).observe(sky); medir();
+// Cámara: encuadra una parte del dibujo y deja cielo arriba para el texto.
+const svg = $('#sky svg'), VISTAS = { pareja: [530, 430], fuego: [735, 480] };
+let cam = [...VISTAS.pareja], viaje = 0;
+function encuadrar() {
+  const a = W / H || 1, w = Math.min(1500, Math.max(cam[1], a * 900)), h = w / a;
+  svg.setAttribute('viewBox', `${Math.max(-500, Math.min(1500 - w, cam[0] - w / 2))} ${700 - h} ${w} ${h}`);
+}
+export function mirar(nombre) {
+  const de = [...cam], a = VISTAS[nombre], t0 = performance.now(), yo = ++viaje;
+  if (calma || document.hidden) { cam = [...a]; encuadrar(); return; }
+  (function paso(t) {
+    if (yo !== viaje) return;
+    const k = Math.max(0, Math.min(1, (t - t0) / 1400)), s = k * k * (3 - 2 * k);
+    cam = de.map((x, i) => x + (a[i] - x) * s); encuadrar();
+    if (k < 1) requestAnimationFrame(paso);
+  })(t0);
+}
+new ResizeObserver(() => { medir(); encuadrar(); }).observe(sky); medir(); encuadrar();
 const nieve = Array.from({ length: 42 }, () => ({ x: Math.random(), y: Math.random(), s: 1 + Math.random() * 2, v: .0004 + Math.random() * .0007 }));
 
 export function chispa(x = .5, y = .4) {
