@@ -1,28 +1,24 @@
-// Aquí se cambian las preguntas. Si agregas o quitas rondas, las salas ya creadas dejan de abrir.
-// tipo: texto | quien | viaje. abre: cómo se descubre lo del otro (sobre | fuego | uvas).
-export const VIAJES = ['Al mar', 'A la montaña', 'A otro país', 'Sofá y cobijas'];
-export const QUIEN = [
-  '¿Quién se duerme primero viendo una película?',
-  '¿Quién pide perdón primero?',
-  '¿Quién se demora más en salir?',
-  '¿Quién se come lo último que queda en la nevera?',
-  '¿Quién extraña más rápido?',
-  '¿Quién canta peor en el carro?'
-];
+// Aquí se cambian las preguntas. Si agregas, quitas o cambias de tipo una ronda, las salas ya creadas dejan de abrir.
+// tipo: elige  escoges una opción y adivinas la del otro
+//       texto  campo abierto; los dos ven lo que escribió el otro
+//       quemar se escribe y se quema; no se guarda ni se envía a nadie
+// abre: cómo se descubre lo del otro (sobre | uvas).
 export const REACCIONES = [['❤️', 'Me encanta'], ['😂', 'Me da risa'], ['🥹', 'Me conmueve'], ['🔥', 'Qué fuego']];
 export const RONDAS = [
-  { tipo: 'texto', abre: 'sobre', escena: 'corazones', h: 'El recuerdo que se queda', q: '¿Qué momento de los dos guardas de este año?',
-    fin: 'Dos corazones más en el árbol.', resumen: 'Nos quedamos con',
-    ideas: ['El día que más nos reímos', 'Un viaje juntos', 'Un abrazo en un día difícil'] },
-  { tipo: 'quien', abre: 'sobre', escena: 'complices', h: '¿Quién de los dos?', q: 'Seis rápidas, sin pensarlo mucho.' },
-  { tipo: 'texto', abre: 'fuego', escena: 'fuego', h: 'Que se queme', q: '¿Qué quieres soltar con el año viejo?',
-    fin: 'Ya es ceniza. No pasa a 2027.',
-    ideas: ['Preocuparme de más', 'Una pelea tonta', 'Dejar todo para después', 'El celular en la mesa'] },
-  { tipo: 'viaje', abre: 'sobre', escena: 'maleta', h: 'La maleta', q: '¿A dónde quieres ir en 2027?', resumen: 'La maleta va' },
-  { tipo: 'texto', abre: 'uvas', escena: 'copas', h: 'Mi propósito', q: 'Una cosa que sí vas a hacer en 2027.',
+  { tipo: 'elige', abre: 'sobre', escena: 'maleta', h: '¿A dónde iríamos este año nuevo?', q: 'Escoge el viaje que más quieres para los dos.',
+    opciones: ['A la playa', 'A la montaña', 'A otro país', 'A un pueblito', 'A una cabaña, solos', 'Sofá y cobijas'],
+    igual: 'Quieren lo mismo: a empacar.', distinto: 'Salen dos viajes, entonces.', resumen: 'El viaje' },
+  { tipo: 'elige', abre: 'sobre', escena: 'corazones', h: '¿Qué mejorarías a nivel personal?', q: 'Lo que más quieres trabajar en ti este año.',
+    opciones: ['Hacer deporte', 'Comer mejor', 'Dormir bien', 'Ahorrar', 'Estudiar algo', 'Menos celular', 'Más paciencia', 'Tiempo para mí'],
+    igual: 'Van por lo mismo: se hacen barra.', distinto: 'Cada uno con lo suyo, y el otro apoya.', resumen: 'Vamos a mejorar' },
+  { tipo: 'elige', abre: 'sobre', escena: 'complices', h: 'La pregunta caliente', q: '¿Cuántas veces a la semana lo haríamos?',
+    opciones: ['Una, pero bien hecha', 'Dos o tres', 'Cuatro o cinco', 'Todos los días', 'Más de una al día', 'Hasta que el cuerpo aguante'],
+    igual: 'Hay acuerdo. Que conste en acta.', distinto: 'Toca negociar, y hoy mismo.', resumen: 'Veces por semana' },
+  { tipo: 'texto', abre: 'uvas', escena: 'copas', h: '¿Cuál es tu propósito para este nuevo año?', q: 'Uno que sí vas a cumplir.',
     fin: '¡Salud! Ahora hay testigo.', resumen: 'Propósitos',
     ideas: ['Cuidarme más', 'Aprender algo nuevo', 'Ahorrar para un sueño', 'Descansar sin culpa'] },
-  { tipo: 'texto', abre: 'sobre', escena: 'faroles', h: 'Un plan para los dos', q: '¿Qué quieres que hagamos juntos?',
-    fin: 'Los faroles ya van subiendo.', resumen: 'Planes juntos',
-    ideas: ['Una cita al mes sin celular', 'Cocinar algo nuevo', 'Ver un amanecer', 'Bailar más'] }
+  { tipo: 'texto', abre: 'sobre', escena: 'faroles', h: 'Lo que quieras decir', q: 'Campo abierto: un recuerdo, un deseo, un gracias o una locura.',
+    fin: 'Eso también se va para 2027.', resumen: 'Lo que nos dijimos', ideas: [] },
+  { tipo: 'quemar', escena: 'fuego', h: '¿Qué vas a quemar de este año?', q: 'Escribe lo que no quieres llevarte a 2027. Solo lo lees tú: no se guarda ni se envía.',
+    fin: 'Ya es ceniza. No pasa a 2027.' }
 ];

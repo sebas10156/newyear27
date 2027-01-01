@@ -40,13 +40,11 @@ input:focus,textarea:focus{border-color:var(--wine);outline:0}
 .shut::after{content:"";position:absolute;left:calc(50% - 11px);top:34px;width:22px;height:22px;border-radius:50%;background:var(--sun)}
 .open{background:#fff;box-shadow:0 3px 0 #e7b3b3;animation:pop .5s}
 .open b{display:block;color:var(--wine)}
-.burn .note{animation:burn 1.7s forwards}
 .say{font-weight:800;text-align:center;min-height:1.5em}
 .err{color:#a3122f;font-weight:800;min-height:1.5em;margin:6px 0}
 dl{margin:0 0 16px}dt{font:400 20px "Yeseva One",Georgia,serif;margin-top:12px;color:var(--wine)}dd{margin:2px 0;overflow-wrap:anywhere}
 @keyframes wig{0%,86%,100%{transform:none}90%{transform:rotate(-1.5deg)}95%{transform:rotate(1.5deg)}}
 @keyframes pop{0%{transform:scale(.8) rotate(-2deg);opacity:0}65%{transform:scale(1.04)}100%{transform:none}}
-@keyframes burn{25%{background:#ffc83d}60%{background:#e4502e;color:#3b0a1a;transform:translateY(-8px) rotate(2deg)}100%{background:#3b0a1a;opacity:0;transform:translateY(-70px) scale(.25) rotate(9deg)}}
 .big{min-height:170px;width:100%;font-size:19px}.good{color:var(--pine)}
 .letter{background:#fff;border-radius:16px;padding:22px 20px;margin:4px 0 22px;box-shadow:0 4px 0 #e7b3b3;animation:pop .7s;font-size:18px;overflow-wrap:anywhere}
 .letter p{white-space:pre-wrap}.letter b{font:400 22px "Yeseva One",Georgia,serif;color:var(--wine)}
@@ -67,21 +65,12 @@ a.btn{display:grid;place-items:center;min-height:48px;border-radius:14px;padding
 @keyframes lean{to{transform:rotate(2deg)}}
 .k{opacity:0;transition:opacity 1.2s}.k.on{opacity:1}.doll{transition:opacity 1.6s .8s}.doll.off{opacity:0}
 @media(min-width:900px){#sky{background:#6b0d2b}#sky svg{top:auto;height:auto;aspect-ratio:74/70}main{grid-template:100% / 1.25fr 1fr;height:100%}#card{overflow-y:auto;justify-content:safe center;padding-inline:44px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.burn .note{opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* dinámicas */
 .beat{transform-box:fill-box;transform-origin:center;animation:beat 1.1s infinite}
 @keyframes beat{0%,40%,100%{transform:none}20%{transform:scale(1.18)}}
 #mute{position:absolute;right:10px;top:4px;min-height:44px;padding:0 12px;background:none;color:#fff;font-size:15px;text-decoration:underline}
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0}
-.duo button{min-height:96px;font-size:20px;overflow-wrap:anywhere}
-.duo button:first-child{background:var(--wine);color:#fff}
-.duo button:last-child{background:var(--pine);color:#fff}
-.slide{animation:slide .35s}@keyframes slide{from{opacity:0;transform:translateX(40px)}}
-.match{list-style:none;margin:0 0 12px;padding:0}
-.match li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--soft);animation:pop .45s backwards;line-height:1.35}
-.match small{grid-column:1/-1;opacity:.85}
-.match .si{color:var(--pine);font-weight:800}.match .no{color:var(--wine);font-weight:800}
 .hold{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:var(--wine)}
 .hold::before{content:"";position:absolute;inset:0;background:#e4502e;transform:scaleX(0);transform-origin:0 50%;transition:transform .2s}
 .hold.on::before{transform:none;transition:transform 1.3s linear}
@@ -104,3 +93,23 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:800;padding:0;mar
 .check{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}
 .check input{width:24px;height:24px;margin:0;accent-color:var(--pine);flex:none}
 .o{text-align:center;margin:0 0 10px}
+/* quemar: --q es hasta dónde subió el fuego */
+@property --q{syntax:"<percentage>";inherits:true;initial-value:0%}
+.hoguera{position:relative;margin:8px 0 20px;animation:arde 3.3s .1s ease-in forwards}
+@keyframes arde{to{--q:118%}}
+.papel{position:relative;overflow:hidden;min-height:170px;background:#fff;border-radius:6px;padding:20px;font-size:19px;white-space:pre-wrap;overflow-wrap:anywhere;
+ -webkit-mask-image:linear-gradient(to top,transparent calc(var(--q) - 5%),#000 var(--q));mask-image:linear-gradient(to top,transparent calc(var(--q) - 5%),#000 var(--q))}
+.papel::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#2a0a08 var(--q),#e4502e calc(var(--q) + 5%),#ffc83d99 calc(var(--q) + 11%),transparent calc(var(--q) + 24%))}
+.llamas{position:absolute;left:-2%;right:-2%;bottom:calc(var(--q) - 12%);display:flex;align-items:flex-end;pointer-events:none;animation:apaga .6s 2.8s forwards}
+.llamas svg{flex:1;height:84px;margin:0 -5px;overflow:visible}.llamas svg:nth-child(even){height:58px}.llamas svg:nth-child(3n) .fl{animation-delay:-.3s}
+@keyframes apaga{to{opacity:0}}
+/* celebración */
+#fiesta{position:fixed;inset:0;z-index:9;display:grid;place-items:center;overflow:hidden;cursor:pointer;color:#fff4f3;text-align:center;background:radial-gradient(circle at 50% 60%,#a32345,#3b0a1a 75%);transition:opacity .5s}
+#fiesta.fuera{opacity:0;pointer-events:none}
+#fiesta canvas{position:absolute;inset:0;width:100%;height:100%}
+#fiesta p{position:relative;margin:0;padding:0 20px;font:400 clamp(44px,12vw,104px)/1.05 "Yeseva One",Georgia,serif;overflow-wrap:anywhere;text-wrap:balance}
+#fiesta .cuenta span{display:block;font-size:clamp(140px,40vw,300px);animation:cuenta .8s forwards}
+@keyframes cuenta{0%{transform:scale(.3);opacity:0}35%{transform:none;opacity:1}100%{transform:scale(1.25);opacity:0}}
+#fiesta .feliz{animation:pop .7s}
+#fiesta b{font-weight:400}#fiesta small{display:block;font-size:1.7em;color:var(--sun);animation:beat 1.1s infinite}
+@media(prefers-reduced-motion:reduce){.llamas{display:none}.papel{opacity:.35}}

@@ -54,6 +54,48 @@ export function fuegos(seguir) {
     if (!document.hidden && (n++ < 14 || n % 4 === 0)) chispa(.12 + Math.random() * .76, .12 + Math.random() * .34);
   }, 650);
 }
+// Celebración a pantalla completa: 3, 2, 1 y ¡Feliz año nuevo! Se cierra sola o con un toque.
+export function festejo(nombre) {
+  if ($('#fiesta')) return;
+  const caja = document.createElement('div'); caja.id = 'fiesta'; caja.setAttribute('role', 'status');
+  caja.innerHTML = '<canvas></canvas><p class="cuenta"></p>'; document.body.append(caja);
+  const lona = caja.firstChild, c = lona.getContext('2d'), texto = caja.lastChild, relojes = [];
+  const w = lona.width = innerWidth, h = lona.height = innerHeight;
+  let Q = [], vivo = true;
+  const cerrar = () => { vivo = false; relojes.forEach(clearTimeout); removeEventListener('keydown', tecla); caja.classList.add('fuera'); setTimeout(() => caja.remove(), calma ? 0 : 500); };
+  const tecla = e => { if (e.key === 'Escape') cerrar(); };
+  const luego = (ms, f) => relojes.push(setTimeout(f, ms));
+  const estalla = () => {
+    const x = w * (.1 + Math.random() * .8), y = h * (.08 + Math.random() * .5), k = COL[Math.random() * 4 | 0], f = Math.min(w, h) / 130;
+    for (let i = 0; i < 70; i++) { const a = i / 70 * Math.PI * 2, v = f * (i % 2 ? 1 : .6) * (.8 + Math.random() * .4); Q.push({ x, y, dx: Math.cos(a) * v, dy: Math.sin(a) * v, l: 1, f: .013, g: .05, c: i % 5 ? k : '#fff4f3', s: 2.6 }); }
+  };
+  const papelitos = () => { for (let i = 0; i < 140; i++) Q.push({ x: Math.random() * w, y: -Math.random() * h * .7, dx: (Math.random() - .5) * 1.5, dy: 2 + Math.random() * 2, l: 3, f: .008, g: .03, c: COL[i % 4], s: 4 + Math.random() * 4, p: Math.random() * 6 }); };
+  const feliz = () => {
+    texto.className = 'feliz'; texto.textContent = '¡Feliz año nuevo';
+    const n = document.createElement('b'), a = document.createElement('small');
+    n.textContent = nombre + '!'; a.textContent = '2027'; texto.append(', ', n, a);
+    [523, 659, 784, 1047].forEach((t, i) => luego(i * 170, () => campana(t)));
+    if (!calma) { papelitos(); for (let i = 0; i < 20; i++) luego(i * 330, estalla); }
+    luego(8000, cerrar);
+  };
+  if (calma) feliz();
+  else {
+    [3, 2, 1].forEach((n, i) => luego(i * 800, () => { texto.innerHTML = `<span>${n}</span>`; campana(392); }));
+    luego(2400, feliz);
+    (function paso() {
+      if (!vivo) return;
+      c.clearRect(0, 0, w, h); Q = Q.filter(p => p.l > 0 && p.y < h + 20);
+      for (const p of Q) {
+        p.x += p.dx; p.y += p.dy; p.dx *= .985; p.dy = p.dy * .985 + p.g; p.l -= p.f;
+        c.globalAlpha = Math.max(0, Math.min(1, p.l)); c.fillStyle = p.c;
+        if (p.p === undefined) { c.beginPath(); c.arc(p.x, p.y, p.s, 0, 7); c.fill(); }
+        else { p.p += .12; c.fillRect(p.x + Math.sin(p.p) * 8, p.y, p.s * Math.abs(Math.cos(p.p)) + 1, p.s * 1.6); }
+      }
+      requestAnimationFrame(paso);
+    })();
+  }
+  caja.addEventListener('click', cerrar); addEventListener('keydown', tecla);
+}
 sky.addEventListener('click', e => {
   if (e.target.closest('button')) return;
   const o = sky.getBoundingClientRect();
