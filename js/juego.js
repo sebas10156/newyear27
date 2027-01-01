@@ -4,8 +4,8 @@
 //   #nueva         creando una sala
 //   #CODIGO        quien recibe: vive el ritual
 //   #CODIGO-mia    quien la creó: avance, deseo de la otra persona y edición
-import { conectado, CODIGO, nuevoCodigo, leer, escribir, escuchar, empacar, desempacar } from './sala.js?v=5';
-import { encender, mirar, chispa, rafaga, brasas, fuegos, festejo, campana, calma } from './escena.js?v=5';
+import { conectado, CODIGO, nuevoCodigo, leer, escribir, escuchar, empacar, desempacar } from './sala.js?v=6';
+import { encender, mirar, chispa, rafaga, brasas, fuegos, festejo, campana, calma } from './escena.js?v=6';
 
 const $ = s => document.querySelector(s), card = $('#card');
 const ANO_NUEVO = new Date(2027, 0, 1).getTime();
@@ -88,10 +88,13 @@ const ORDEN = ['hola', 'soltar', 'quemar', 'deseo', 'farol', 'encuentro', 'sobre
 
 function revisar() {
   const b = $('#send'); if (b) b.disabled = [...card.querySelectorAll('input,textarea')].some(x => !x.value.trim());
+  const t = card.querySelector('textarea'), c = $('.letras');
+  if (t) { c.textContent = `${t.value.length} de ${t.maxLength}`; c.classList.toggle('lleno', t.value.length >= t.maxLength); if (t.value.length >= t.maxLength) c.textContent += ', hasta aquí llega'; }
 }
 function pintar(foco = true) {
   card.innerHTML = V[S.stage]();
   document.body.dataset.stage = S.stage;
+  card.querySelector('textarea')?.insertAdjacentHTML('afterend', '<small class="letras"></small>');
   revisar();
   const i = ORDEN.indexOf(S.stage);
   encender([i >= 3 && 'ceniza', (i >= 5 || (S.stage === 'panel' && sala.r)) && 'corazones', (i >= 5 || (S.stage === 'panel' && sala.r)) && 'complices'].filter(Boolean));
