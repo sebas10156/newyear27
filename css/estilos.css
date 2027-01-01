@@ -101,3 +101,6 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:800;padding:0;mar
 .when button{font-weight:600}.when [aria-pressed=true]{background:var(--wine);color:#fff}
 .track{height:12px;border-radius:6px;background:var(--soft);overflow:hidden;margin:0 0 8px}.track i{display:block;height:100%;background:var(--pine);transition:width .6s}
 @media(prefers-reduced-motion:reduce){.hold.on::before{transform:none}}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}
+.check input{width:24px;height:24px;margin:0;accent-color:var(--pine);flex:none}
+.o{text-align:center;margin:0 0 10px}

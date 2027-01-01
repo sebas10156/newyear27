@@ -1,4 +1,9 @@
 // El juego. Persona 0 prepara la sorpresa; persona 1 la recibe con el código de la sala.
+// La URL decide qué se ve:
+//   (sin nada)     poner un código o crear una sala
+//   #nueva         creando una sala
+//   #CODIGO        quien recibe: saluda por su nombre y empieza
+//   #CODIGO-mia    quien la creó: avance, respuestas y edición
 import { RONDAS, VIAJES, QUIEN, REACCIONES } from './rondas.js';
 import { conectado, CODIGO, nuevoCodigo, leer, escribir, escuchar, empacar, desempacar } from './sala.js';
 import { encender, chispa, rafaga, brasas, fuegos, campana, calma } from './escena.js';
@@ -10,15 +15,17 @@ const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 const get = k => { try { return localStorage.getItem('ny27:' + k); } catch (e) { return null; } };
 const put = (k, v) => { try { localStorage.setItem('ny27:' + k, v); } catch (e) {} };
 
-let regalo = null, sala = {}, codigo = '', soltar = null, aviso = '';
+let regalo = null, sala = {}, codigo = '', mia = false, soltar = null, aviso = '';
 const limpio = () => ({ d: '', par: [-1, -1], qq: [], open: [0, 0], quemado: 0, uvas: [] });
 const nuevo = () => ({
-  v: 1, g: regalo ? regalo.i : '', own: false, sent: false, sentM: false, stage: regalo ? 'hola' : 'inicio',
-  names: regalo ? [...regalo.n] : ['', ''], r: 0, p: regalo ? 1 : 0, a: [regalo ? regalo.a : [], []],
+  v: 2, g: regalo ? regalo.i : '', sent: false, sentM: false, stage: mia ? 'panel' : regalo ? 'hola' : 'inicio',
+  names: regalo ? [...regalo.n] : ['', ''], r: 0, p: regalo && !mia ? 1 : 0, a: [regalo ? regalo.a : [], []],
   t: [regalo ? regalo.t : '', ''], media: regalo ? regalo.m : false, e: Array(N).fill(-1), ...limpio()
 });
 let S = nuevo();
-const guardar = () => { put('sala:' + (codigo || 'nueva'), JSON.stringify(S)); if (codigo) put('ultima', codigo); };
+const clave = () => 'sala:' + (codigo ? codigo + (mia ? '-mia' : '') : 'nueva');
+const guardar = () => put(clave(), JSON.stringify(S));
+const recordar = () => { let o = null; try { o = JSON.parse(get(clave())); } catch (e) {} return o && o.v === 2 && V[o.stage] ? o : null; };
 const ir = o => { Object.assign(S, o); guardar(); pintar(); scrollTo(0, 0); };
 const nm = p => esc(S.names[p]);
 const link = () => location.href.split('#')[0] + '#' + codigo;
@@ -32,7 +39,6 @@ const veredicto = n => n === PUNTOS ? 'Una sola cabeza con dos gorros.' : n >= P
 /* ---------- piezas ---------- */
 const avance = () => `<div class="dots" role="img" aria-label="Ronda ${S.r + 1} de ${N}">${RONDAS.map((_, i) => `<i class="${i <= S.r ? 'on' : ''}"></i>`).join('')}</div>`;
 const destinos = w => `<div class="picks">${VIAJES.map((t, i) => `<button data-par="${w},${i}" aria-pressed="${S.par[w] === i}">${t}</button>`).join('')}</div>`;
-const volver = () => S.own ? '<button class="link" data-do="panel">Volver a mi panel</button>' : '';
 const resumen = () => `<h2>Lo que se llevan a 2027</h2><dl>${RONDAS.map((q, i) => !q.resumen ? '' : `<dt>${q.resumen}</dt>` + [0, 1].map(p => `<dd><b>${nm(p)}:</b> ${q.tipo === 'viaje' ? VIAJES[S.a[p][i][0]] : esc(S.a[p][i])}</dd>`).join('')).join('')}</dl>`;
 const marcador = () => { const n = puntaje(); return `<p class="score">${n} de ${PUNTOS}<small>aciertos entre los dos. ${veredicto(n)}</small></p>`; };
 const reloj = () => { const s = Math.max(0, Math.ceil((ANO_NUEVO - Date.now()) / 1000)); return [s / 3600 | 0, (s / 60 | 0) % 60, s % 60].map(x => String(x).padStart(2, '0')).join(':'); };
@@ -70,23 +76,24 @@ const V = {
   carga: () => `<h1 tabindex="-1">Abriendo la sala…</h1>`,
   inicio: () => `<h1 tabindex="-1">Nuestra última noche del año</h1><p>Uno prepara la sorpresa y el otro la descubre con el código de la sala, cada quien cuando pueda.</p>
     ${conectado ? '' : '<p class="err">Falta conectar Firebase: pega la URL de tu base en js/config.js.</p>'}
-    <button class="go" data-do="preparar" ${conectado ? '' : 'disabled'}>Preparar una sorpresa</button>
-    <label style="margin-top:22px">¿Te pasaron un código?<input id="sala" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button data-do="entrar" ${conectado ? '' : 'disabled'}>Entrar a la sala</button><p class="err" id="bad" role="alert">${esc(aviso)}</p>
-    ${get('ultima') ? `<button class="link" data-do="ultima">Volver a la sala ${esc(get('ultima'))}</button>` : ''}`,
+    <label>¿Te pasaron un código?<input id="sala" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <label class="check"><input id="soyyo" type="checkbox">Yo creé esta sala</label>
+    <button class="go" data-do="entrar" ${conectado ? '' : 'disabled'}>Entrar</button><p class="err" id="bad" role="alert">${esc(aviso)}</p>
+    <p class="o">o</p><button data-do="preparar" ${conectado ? '' : 'disabled'}>Crear una sala nueva</button>`,
   nombres: () => `<h1 tabindex="-1">Prepara tu sorpresa de año nuevo</h1><p>Juegas seis rondas cortas y escribes una carta. Quien entre a la sala juega lo mismo y va descubriendo lo tuyo.</p>
     <label>Tu nombre<input id="n0" maxlength="24" autocomplete="off" value="${nm(0)}"></label>
     <label>¿Para quién es?<input id="n1" maxlength="24" autocomplete="off" value="${nm(1)}"></label>
-    <button class="go" id="send" data-do="empezar">Empezar</button>${codigo ? volver() : '<button class="link" data-do="inicio">Volver</button>'}`,
+    <button class="go" id="send" data-do="empezar">Empezar</button>`,
   jugar() {
     const q = RONDAS[S.r], cab = avance() + `<p class="who">${S.p ? `${nm(0)} ya respondió. Te toca` : 'Tu respuesta, en secreto'}</p>`;
     if (q.tipo === 'quien') {
       const i = Math.min(S.qq.length, QUIEN.length - 1);
-      return cab + `<p>${q.h} ${i + 1} de ${QUIEN.length}</p><div class="slide"><h1 tabindex="-1">${QUIEN[i]}</h1><div class="duo"><button data-quien="${S.p}">Yo</button><button data-quien="${1 - S.p}">${nm(1 - S.p)}</button></div></div>${i ? '<button class="link" data-do="atras">Cambiar la anterior</button>' : ''}${S.p ? volver() : ''}`;
+      return cab + `<p>${q.h} ${i + 1} de ${QUIEN.length}</p><div class="slide"><h1 tabindex="-1">${QUIEN[i]}</h1><div class="duo"><button data-quien="${S.p}">Yo</button><button data-quien="${1 - S.p}">${nm(1 - S.p)}</button></div></div>${i ? '<button class="link" data-do="atras">Cambiar la anterior</button>' : ''}`;
     }
     return cab + `<h1 tabindex="-1">${q.h}</h1><p>${q.q}</p>` + (q.tipo === 'viaje'
       ? destinos(0) + `<p>¿Y qué crees que escoge ${nm(1 - S.p)}?</p>` + destinos(1)
       : `<div class="chips">${q.ideas.map(c => `<button data-idea>${c}</button>`).join('')}</div><label>Escribe o toca una idea<textarea id="ans" rows="2" maxlength="140">${esc(S.d)}</textarea></label>`)
-      + `<button class="go" id="send" data-do="responder">${S.p ? `Ver qué dijo ${nm(0)}` : 'Siguiente'}</button>${S.p ? volver() : ''}`;
+      + `<button class="go" id="send" data-do="responder">${S.p ? `Ver qué dijo ${nm(0)}` : 'Siguiente'}</button>`;
   },
   carta: () => `<h1 tabindex="-1">Tu carta para ${nm(1)}</h1><p>Aparece al final, con los fuegos artificiales.</p>
     <label>Escríbela con tus palabras<textarea id="let" rows="7" maxlength="1500" placeholder="Feliz año nuevo…">${esc(S.t[0])}</textarea></label>
@@ -96,33 +103,33 @@ const V = {
     const r = desempacar(sala.r), p = Math.min(N, Math.max(0, (sala.p | 0) - 1)), entro = sala.p > 0;
     return `<h1 tabindex="-1">${r ? `¡${nm(1)} ya terminó!` : entro ? `${nm(1)} está jugando` : `La sala de ${nm(1)} está lista`}</h1>`
       + (r ? `<p>${puntaje2(r)} Ábrelas una por una.</p><button class="go" data-do="ver" style="margin-bottom:22px">Ver sus respuestas</button>`
-        : entro ? `<div class="track"><i style="width:${p / N * 100}%"></i></div><p>Lleva ${p} de ${N} rondas. Cuando termine, sus respuestas aparecen aquí solas.</p>`
+        : entro ? `<div class="track"><i style="width:${p / N * 100}%"></i></div><p>Lleva ${p} de ${N} rondas. Cuando termine, sus respuestas aparecen aquí solas. Como ya empezó, la sala no se puede editar.</p>`
         : `<p>Mándale el link o el código. Aquí vas a ver cuando entre y por dónde va.</p>`)
       + `<div class="code" aria-label="Código de la sala">${codigo}</div><div class="two"><button data-do="compartir">Copiar link</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${S.names[1]}, te dejé una sorpresa de año nuevo 💛 ${link()}`)}">WhatsApp</a></div><p class="err good" id="ok" role="status"></p>
-      <button data-do="probar">Probarla como ${nm(1)}</button>${entro || r ? '' : '<button class="link" data-do="editar">Cambiar mis respuestas o mi carta</button>'}<button class="link" data-do="inicio">Ir al inicio</button>`;
+      ${entro || r ? '' : '<button class="link" data-do="editar">Editar mis respuestas o mi carta</button>'}`;
   },
   hola: () => `<h1 tabindex="-1">${nm(1)}, ${nm(0)} te dejó una sorpresa</h1><p>Son seis rondas para despedir el año. En cada una respondes y descubres lo que dijo ${nm(0)}. Al final te espera una carta, y ${nm(0)} recibe tus respuestas.</p>
-    <button class="go" data-do="jugar">Empezar</button>${S.own ? volver() : `<button class="link" data-do="mia">Yo preparé esta sorpresa</button>`}`,
+    <button class="go" data-do="jugar">Empezar</button>`,
   abrir() {
     const q = RONDAS[S.r], o = 1 - S.p, ya = S.open[o], fuego = q.abre === 'fuego';
     const cola = !ya ? '' : fuego && !S.quemado
       ? `<button class="go hold" id="quemar"><span>Mantén oprimido para quemarlo</span></button>`
       : `<p class="say" role="status">${remate()}</p><button class="go" data-do="seguir">${S.r < N - 1 ? 'Siguiente' : S.t[o] ? 'Falta la carta' : 'Despedir el año'}</button>`;
     const react = ya && S.p && q.tipo === 'texto' && !(fuego && S.quemado) ? `<div class="react" role="group" aria-label="Reacciona a lo de ${nm(o)}">${REACCIONES.map(([c, t], i) => `<button data-react="${i}" aria-label="${t}" aria-pressed="${S.e[S.r] === i}">${c}</button>`).join('')}</div>` : '';
-    return avance() + `<h1 tabindex="-1">${q.h}</h1>${descubrir()}${react}${cola}${volver()}`;
+    return avance() + `<h1 tabindex="-1">${q.h}</h1>${descubrir()}${react}${cola}`;
   },
   sobre() {
     const o = 1 - S.p, cerrada = S.p === 1 && S.media && Date.now() < ANO_NUEVO;
     return cerrada
-      ? `<h1 tabindex="-1">La carta se abre a medianoche</h1><div class="code" id="falta" role="timer">${reloj()}</div><p>${nm(o)} quiso que fuera lo primero que leas en 2027. Puedes cerrar y volver con el mismo link.</p>${marcador()}${resumen()}${S.own ? '<button class="link" data-do="leer">Ver la carta ya (solo en tu prueba)</button>' : ''}${volver()}`
-      : `<h1 tabindex="-1">Una última cosa</h1><p>${nm(o)} te escribió esto.</p><button class="note shut big" data-do="leer">Abrir la carta de ${nm(o)}</button>${volver()}`;
+      ? `<h1 tabindex="-1">La carta se abre a medianoche</h1><div class="code" id="falta" role="timer">${reloj()}</div><p>${nm(o)} quiso que fuera lo primero que leas en 2027. Puedes cerrar y volver con el mismo link.</p>${marcador()}${resumen()}`
+      : `<h1 tabindex="-1">Una última cosa</h1><p>${nm(o)} te escribió esto.</p><button class="note shut big" data-do="leer">Abrir la carta de ${nm(o)}</button>`;
   },
   final() {
     const o = 1 - S.p;
     return `<h1 tabindex="-1">Feliz 2027, ${nm(S.p)}</h1>` + (S.t[o] ? `<div class="letter"><p>${esc(S.t[o])}</p><b>${nm(o)}</b></div>` : '') + marcador()
-      + (S.p && !S.own ? `<p class="err ${S.sent ? 'good' : ''}" role="status">${S.sent ? `Tus respuestas ya le llegaron a ${nm(0)}.` : 'Tus respuestas no se han enviado.'}</p>${S.sent ? '' : '<button data-do="reintentar" style="margin-bottom:18px">Enviarlas otra vez</button>'}`
+      + (S.p ? `<p class="err ${S.sent ? 'good' : ''}" role="status">${S.sent ? `Tus respuestas ya le llegaron a ${nm(0)}.` : 'Tus respuestas no se han enviado.'}</p>${S.sent ? '' : '<button data-do="reintentar" style="margin-bottom:18px">Enviarlas otra vez</button>'}`
         + (S.sentM ? '<p class="err good">Tu mensaje también le llegó.</p>' : `<label>¿Le respondes algo?<textarea id="rep" rows="3" maxlength="600">${esc(S.t[1])}</textarea></label><button class="go" data-do="contestar">Enviar a ${nm(0)}</button><p class="err" id="bad" role="alert"></p>`) : '')
-      + resumen() + `<p>Toca el cielo para lanzar fuegos artificiales.</p>${volver()}`;
+      + resumen() + `<p>Toca el cielo para lanzar fuegos artificiales.</p>`;
   }
 };
 function puntaje2(r) { const a = S.a; S.a = [regalo.a, r.a]; const n = puntaje(); S.a = a; return `Sacaron ${n} de ${PUNTOS} en aciertos.`; }
@@ -153,9 +160,9 @@ const previo = () => {
   return { ...limpio(), d: t === 'texto' && x ? x : '', par: t === 'viaje' && x ? [...x] : [-1, -1] };
 };
 // Avisa por dónde va quien recibe (1 = entró). Si falla no pasa nada.
-const marcar = n => { if (!S.own && !S.sent) escribir(codigo, 'p', n).catch(() => {}); };
+const marcar = n => { if (!S.sent) escribir(codigo, 'p', n).catch(() => {}); };
 async function enviar(redibujar = true) {
-  if (S.own || S.sent || S.p !== 1) return;
+  if (S.sent || S.p !== 1) return;
   try { await escribir(codigo, 'r', empacar({ n: S.names, a: S.a[1], e: S.e })); S.sent = true; }
   catch (e) { if (e.message === '401') try { S.sent = !!(await leer(codigo)).r; } catch (e2) {} }
   guardar();
@@ -173,10 +180,14 @@ const quemar = () => {
   setTimeout(() => S.stage === 'abrir' && S.r === r && ir({ quemado: 1 }), calma ? 200 : 1800);
 };
 const HAZ = {
-  inicio() { salir(); history.replaceState(null, '', location.pathname + location.search); S = nuevo(); aviso = ''; pintar(); },
-  preparar() { let o = null; try { o = JSON.parse(get('sala:nueva')); } catch (e) {} if (o && o.v === 1 && !o.g) S = Object.assign(nuevo(), o); ir({ p: 0, r: 0, stage: 'nombres' }); },
-  entrar() { const c = $('#sala').value.trim().toUpperCase(); if (!CODIGO.test(c)) { $('#bad').textContent = 'El código tiene 6 letras o números.'; return; } location.hash = c; },
-  ultima() { location.hash = get('ultima'); },
+  preparar() { try { localStorage.removeItem('ny27:sala:nueva'); } catch (e) {} location.hash = 'nueva'; },
+  entrar() {
+    const c = $('#sala').value.trim().toUpperCase(), yo = $('#soyyo').checked;
+    if (!CODIGO.test(c)) { $('#bad').textContent = 'El código tiene 6 letras o números.'; return; }
+    if (yo) put('mia:' + c, '1');
+    const h = '#' + c + (yo ? '-mia' : '');
+    if (location.hash === h) arrancar(); else location.hash = h;
+  },
   empezar() { S.names = S.names.map(n => n.trim()); S.p = 0; S.r = 0; ir({ stage: 'jugar', ...previo() }); },
   atras() { S.qq.pop(); ir({}); },
   responder() { responder(RONDAS[S.r].tipo === 'viaje' ? [...S.par] : S.d.trim()); },
@@ -187,17 +198,15 @@ const HAZ = {
     try {
       if (!codigo) { const c = nuevoCodigo(); if ((await leer(c)).g) throw Error('repetido'); codigo = c; }
       await escribir(codigo, 'g', empacar(g));
-      regalo = g; sala = { g: empacar(g) }; history.replaceState(null, '', '#' + codigo);
+      regalo = g; sala = { g: empacar(g) }; mia = true; put('mia:' + codigo, '1'); history.replaceState(null, '', '#' + codigo + '-mia');
       if (!antes) try { localStorage.removeItem('ny27:sala:nueva'); } catch (e) {}
-      Object.assign(S, { g: g.i, own: true }); vigilar(); HAZ.panel(); campana();
+      S.g = g.i; vigilar(); HAZ.panel(); campana();
     } catch (e) {
       codigo = antes; b.disabled = false; b.textContent = rotulo;
       bad.textContent = e.message === '401' ? (antes ? 'Ya respondieron en esta sala, así que no se puede cambiar.' : 'Firebase no dejó guardar. Revisa que publicaste las reglas de database.rules.json.') : 'No se pudo guardar. Revisa tu conexión e inténtalo otra vez; tu texto sigue aquí.';
     }
   },
   panel: () => ir({ ...limpio(), stage: 'panel', p: 0, a: [regalo.a, []], t: [regalo.t, ''], media: regalo.m, names: [...regalo.n], e: Array(N).fill(-1) }),
-  probar: () => ir({ ...limpio(), stage: 'hola', p: 1, r: 0 }),
-  mia: () => ir({ stage: 'panel', own: true, p: 0 }),
   editar: () => ir({ stage: 'nombres', p: 0 }),
   compartir: () => copiar(link(), 'Link copiado.'),
   ver() { const o = desempacar(sala.r); ir({ ...limpio(), p: 0, a: [regalo.a, o.a], e: o.e, t: [regalo.t, String(sala.m || '').slice(0, 600)], r: 0, stage: 'abrir' }); },
@@ -255,7 +264,7 @@ for (const t of ['pointerup', 'pointercancel']) addEventListener(t, apagar);
 card.addEventListener('contextmenu', e => { if (e.target.closest('#quemar')) e.preventDefault(); });
 
 /* ---------- sala en vivo ---------- */
-function salir() { soltar?.(); soltar = null; codigo = ''; regalo = null; sala = {}; }
+function salir() { soltar?.(); soltar = null; codigo = ''; mia = false; regalo = null; sala = {}; }
 function vigilar() {
   soltar?.();
   const c = codigo;
@@ -269,23 +278,30 @@ function vigilar() {
   });
 }
 async function arrancar() {
-  let c = ''; try { c = decodeURIComponent(location.hash.slice(1)).toUpperCase(); } catch (e) {}
+  let h = ''; try { h = decodeURIComponent(location.hash.slice(1)).toUpperCase(); } catch (e) {}
+  const [c, quien] = h.split('-');
   salir(); aviso = '';
-  if (!conectado || !CODIGO.test(c)) { S = nuevo(); pintar(false); return; }
-  S.stage = 'carga'; pintar(false);
+  const mostrar = () => { pintar(false); scrollTo(0, 0); };
+  if (conectado && h === 'NUEVA') { S = Object.assign(nuevo(), { stage: 'nombres' }, recordar()); mostrar(); return; }
+  if (!conectado || !CODIGO.test(c)) { S = nuevo(); mostrar(); return; }
+  // Si alguien recibe por error el link de quien la creó, entra como invitado.
+  const soy = quien === 'MIA' && get('mia:' + c) === '1';
+  if (quien && !soy) history.replaceState(null, '', '#' + c);
+  S.stage = 'carga'; mostrar();
   try {
     const x = await leer(c), g = desempacar(x.g);
     if (!g) aviso = `No encontramos la sala ${c}. Revisa el código.`;
     else {
-      codigo = c; sala = x; regalo = g; S = nuevo();
-      let o = null; try { o = JSON.parse(get('sala:' + c)); } catch (e) {}
-      if (o && o.v === 1 && V[o.stage]) { if (o.g === g.i) Object.assign(S, o); else if (o.own) Object.assign(S, { own: true, p: 0, stage: 'panel' }); }
-      guardar(); pintar(false); vigilar();
+      codigo = c; mia = soy; sala = x; regalo = g; S = nuevo();
+      const o = recordar();
+      // Quien la creó vuelve siempre a su avance, salvo que estuviera editando.
+      if (o && o.g === g.i && (!mia || (!x.r && ['nombres', 'jugar', 'carta'].includes(o.stage)))) Object.assign(S, o);
+      guardar(); mostrar(); vigilar();
       if (['sobre', 'final'].includes(S.stage)) enviar();
       return;
     }
   } catch (e) { aviso = 'No pudimos abrir la sala. Revisa tu conexión.'; }
-  S = nuevo(); pintar(false);
+  S = nuevo(); mostrar();
 }
 
 let eraAntes = Date.now() < ANO_NUEVO;
